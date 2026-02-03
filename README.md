@@ -9,6 +9,7 @@ React ve Tailwind CSS ile yapılmış Game II anahtarlarını organize etme uygu
 - 📊 Wiki sayaçları (Wiki 1, 2, 3)
 - 🎨 İnteraktif Wiki seçim butonları
 - 👁️ Yeşil font önizleme
+- Uygulamayı tarayıcınızda görüntülemek için buraya tıklayın: WTTG2 Key Organizer - Live
 
 ## Kurulum
 
