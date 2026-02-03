@@ -5,6 +5,8 @@ export default function GameIIKeyOrganizer() {
   const [inputText, setInputText] = useState('');
   const [keys, setKeys] = useState(Array(8).fill(''));
   const [wikiAssignments, setWikiAssignments] = useState(Array(8).fill(1));
+  const [compiledOutput, setCompiledOutput] = useState('');
+  const [copySuccess, setCopySuccess] = useState(false);
 
   // Effect: When textarea changes, split text into keys
   useEffect(() => {
@@ -28,6 +30,12 @@ export default function GameIIKeyOrganizer() {
     }
   }, [inputText]);
 
+  // Effect: Compile output whenever keys change
+  useEffect(() => {
+    const compiled = keys.join('');
+    setCompiledOutput(compiled);
+  }, [keys]);
+
   // Calculate wiki counts
   const wikiCounts = {
     1: wikiAssignments.filter(w => w === 1).length,
@@ -49,6 +57,17 @@ export default function GameIIKeyOrganizer() {
     setWikiAssignments(newAssignments);
   };
 
+  // Handle copy to clipboard
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(compiledOutput);
+      setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#0a0a0c] p-8">
       <div className="max-w-4xl mx-auto bg-[#161b22] rounded-xl shadow-2xl p-8 border border-[#30363d]">
@@ -57,17 +76,42 @@ export default function GameIIKeyOrganizer() {
           Welcome to the Game II (WTTG2) Key Organizer
         </h1>
 
-        {/* Textarea - Input Area */}
-        <div className="mb-8">
-          <label className="block text-sm font-semibold text-gray-300 mb-2">
-            Paste or Enter Long Key String:
-          </label>
-          <textarea
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Paste your long key string here (will be split into 8 keys of 12 characters each)..."
-            className="w-full h-28 p-4 border-2 border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 bg-[#0d1117] text-white placeholder-gray-500 font-mono text-sm resize-none transition-all"
-          />
+        {/* Compile/Export Section - NOW AT TOP */}
+        <div className="bg-[#0d1117] border-2 border-purple-600/50 rounded-lg p-6 mb-10">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-white font-bold text-lg">Compiled Output</h3>
+              <p className="text-gray-500 text-xs mt-1">Final merged key string</p>
+            </div>
+            <button
+              onClick={handleCopy}
+              className={`px-6 py-2 rounded-lg font-semibold text-sm transition-all transform hover:scale-105 ${
+                copySuccess
+                  ? 'bg-green-600 text-white'
+                  : 'bg-purple-600 text-white hover:bg-purple-700'
+              }`}
+            >
+              {copySuccess ? '✓ Copied!' : 'Copy to Clipboard'}
+            </button>
+          </div>
+
+          {/* Output Display */}
+          <div className="bg-[#161b22] border border-[#30363d] rounded p-4 min-h-16 flex items-center">
+            {compiledOutput ? (
+              <div className="w-full">
+                <div className="text-green-400 font-mono text-sm break-all">
+                  {compiledOutput}
+                </div>
+                <div className="text-gray-500 text-xs mt-2">
+                  Length: {compiledOutput.length} characters
+                </div>
+              </div>
+            ) : (
+              <div className="text-gray-500 text-sm italic">
+                Add keys to generate compiled output...
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Wiki Counters */}
@@ -82,7 +126,7 @@ export default function GameIIKeyOrganizer() {
         </div>
 
         {/* Keys Section */}
-        <div className="space-y-5">
+        <div className="space-y-5 mb-10">
           {keys.map((key, index) => (
             <div
               key={index}
@@ -139,8 +183,8 @@ export default function GameIIKeyOrganizer() {
 
         {/* Summary Section */}
         {keys.some(k => k) && (
-          <div className="mt-10 p-4 bg-[#0d1117] border border-[#30363d] rounded-lg">
-            <div className="text-gray-400 text-xs font-semibold mb-3">Compilation Summary:</div>
+          <div className="mt-10 p-4 bg-[#0d1117] border border-[#30363d] rounded-lg mb-8">
+            <div className="text-gray-400 text-xs font-semibold mb-3">Keys by Wiki:</div>
             <div className="space-y-2">
               {[1, 2, 3].map(wiki => {
                 const wikiKeys = keys
@@ -157,6 +201,19 @@ export default function GameIIKeyOrganizer() {
             </div>
           </div>
         )}
+
+        {/* Input Textarea - NOW AT BOTTOM */}
+        <div className="mt-10">
+          <label className="block text-sm font-semibold text-gray-300 mb-2">
+            Paste Long Key String (will auto-distribute to keys):
+          </label>
+          <textarea
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="Paste your long key string here (will be split into 8 keys of 12 characters each)..."
+            className="w-full h-28 p-4 border-2 border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 bg-[#0d1117] text-white placeholder-gray-500 font-mono text-sm resize-none transition-all"
+          />
+        </div>
       </div>
     </div>
   );
